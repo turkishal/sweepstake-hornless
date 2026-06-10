@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{% if revealed %}You're in{% else %}Join the draw{% endif %}{% endblock %}
+
+{% block content %}
+{% if revealed %}
+  <div class="reveal" id="reveal"
+       data-team-a="{{ team_a }}" data-team-b="{{ team_b }}"
+       data-reel-a='{{ reel_a|tojson|forceescape }}' data-reel-b='{{ reel_b|tojson|forceescape }}'>
+    <p class="lead">The draw is in, {{ name }}. You're playing as…</p>
+    <p class="who">{{ name }}</p>
+    <div class="reels">
+      <div class="reel"><div class="sec">Section A · seeded</div><div class="face" id="faceA">…</div></div>
+      <div class="reel"><div class="sec">Section B</div><div class="face" id="faceB">…</div></div>
+    </div>
+    <div class="note" style="text-align:left;margin-top:22px">
+      Note these down. Your teams are now live on the leaderboard, and you can recheck them
+      any time with your email on this page. Settle your £{{ FEE }} with the organiser;
+      you'll show as unpaid until they tick you off.
+    </div>
+    <div class="row end">
+      <a class="btn" href="{{ url_for('leaderboard') }}">Go to the leaderboard</a>
+    </div>
+  </div>
+{% elif mine %}
+  <div class="reveal">
+    <p class="lead">Your teams, {{ mine.name }}:</p>
+    <div class="reels">
+      <div class="reel"><div class="sec">Section A · seeded</div><div class="face landed">{{ mine.team_a }}</div></div>
+      <div class="reel"><div class="sec">Section B</div><div class="face landed">{{ mine.team_b }}</div></div>
+    </div>
+    <div class="row end" style="margin-top:18px"><a class="btn" href="{{ url_for('leaderboard') }}">Leaderboard</a></div>
+  </div>
+{% else %}
+  <p class="lede">One team from each section, drawn at random the moment you enter.
+    £{{ FEE }} a head — paid to the organiser separately.</p>
+
+  {% if not ENTRIES_OPEN %}
+    <div class="note">Entries are closed. Head to the <a href="{{ url_for('leaderboard') }}">leaderboard</a>.</div>
+  {% else %}
+    {% if errors %}
+      <div class="errors"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+    {% endif %}
+    <form method="post" class="card">
+      <div class="field">
+        <label class="fld" for="name">Your name</label>
+        <input type="text" id="name" name="name" value="{{ name or '' }}" placeholder="Shown on the leaderboard" required>
+      </div>
+      <div class="field">
+        <label class="fld" for="email">Email</label>
+        <input type="email" id="email" name="email" value="{{ email or '' }}" placeholder="Never shown publicly" required>
+      </div>
+      <div class="field">
+        <label class="fld" for="join_code">Join code</label>
+        <input type="text" id="join_code" name="join_code" placeholder="From the desk" required>
+      </div>
+      <div class="row end">
+        <button type="submit" class="btn pulse">Pull my teams</button>
+      </div>
+    </form>
+    <p class="lede">{{ ENTRANT_COUNT }} of {{ MAX_PLAYERS }} places taken.</p>
+
+    <h3>Already entered?</h3>
+    <form method="post" action="{{ url_for('myteams') }}" class="card">
+      <p class="lede" style="margin-top:0">Forgot your draw? Check your two teams privately
+        with your email.</p>
+      {% if mine_error %}<div class="errors">{{ mine_error }}</div>{% endif %}
+      <div class="field">
+        <label class="fld" for="lookup">Email</label>
+        <input type="email" id="lookup" name="email" required>
+      </div>
+      <div class="row end"><button class="btn ghost">Show my teams</button></div>
+    </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

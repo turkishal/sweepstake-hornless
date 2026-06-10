@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+
+{% block content %}
+<h2 class="kick">Leaderboard</h2>
+<p class="lede">Live standings — updates on its own as results come in. Unpaid entries are flagged.</p>
+
+<div class="stagebar" aria-label="Tournament stage">
+  {% for s in stages %}<span class="stagepip {{ 'on' if s == stage else '' }}">{{ stage_label[s] }}</span>{% if not loop.last %}<span class="stagesep">→</span>{% endif %}{% endfor %}
+</div>
+{% if not reveal %}<div class="note">Drawn teams stay hidden until entries close — so no one sees the
+  field before they've pulled their own pair. Everyone's teams appear here the moment the organiser
+  closes entries (or the pool fills up). Entered already? Check yours on the
+  <a href="{{ url_for('join') }}">Join page</a>.</div>{% endif %}
+
+<div class="stat-strip">
+  <div class="stat"><div class="n claret">£{{ POT }}</div><div class="l">Pot</div></div>
+  <div class="stat"><div class="n">£{{ PRIZE_WIN }}</div><div class="l">1st prize</div></div>
+  <div class="stat"><div class="n">£{{ PRIZE_SECOND }}</div><div class="l">2nd prize</div></div>
+  <div class="stat"><div class="n" id="results-count">{{ results_count }}</div><div class="l">Results in</div></div>
+</div>
+
+<div class="field" style="max-width:280px">
+  <label class="fld" for="findme">Find me</label>
+  <input type="text" id="findme" placeholder="Type your name to highlight your row">
+</div>
+
+<div class="tbl-scroll">
+<table id="board">
+  <thead><tr><th class="pos">#</th><th>Player</th><th>Teams</th><th class="num">Pts</th></tr></thead>
+  <tbody id="board-body">
+  {% if rows %}
+    {% for r in rows %}
+    <tr class="{{ 'leader' if loop.index0 == 0 and r.pts > 0 else '' }}" data-name="{{ r.name|lower }}">
+      <td class="pos">{{ loop.index }}{% if r.delta > 0 %}<span class="mv up">▲{{ r.delta }}</span>{% elif r.delta < 0 %}<span class="mv dn">▼{{ -r.delta }}</span>{% endif %}</td>
+      <td>
+        <b>{{ r.name }}</b>
+        {% if r.paid %}<span class="tag paid">Paid</span>{% else %}<span class="tag unpaid">Unpaid</span>{% endif %}
+        {% if loop.index0 == 0 and r.pts > 0 %}<span class="tag prize">£{{ PRIZE_WIN }}</span>
+        {% elif loop.index0 == 1 and r.pts > 0 %}<span class="tag prize">£{{ PRIZE_SECOND }}</span>{% endif %}
+      </td>
+      <td class="teamline">
+        {% if reveal %}
+        {% for t in r.teams %}
+          {{ t.name }} <span class="gp">({{ t.pts }})</span>{% if t.status == 'champ' %}<span class="tag champ">Champions</span>{% elif t.status == 'out' %}<span class="tag out">Out</span>{% endif %}{% if not loop.last %}<br>{% endif %}
+        {% endfor %}
+        {% else %}<span class="gp" title="Hidden until entries close">—</span>{% endif %}
+      </td>
+      <td class="num pts">{{ r.pts }}</td>
+    </tr>
+    {% endfor %}
+  {% else %}
+    <tr><td colspan="4" style="text-align:center;color:var(--ink-soft);padding:30px;font-style:italic">No entries yet.</td></tr>
+  {% endif %}
+  </tbody>
+</table>
+</div>
+<p class="lede" id="updated"></p>
+{% endblock %}

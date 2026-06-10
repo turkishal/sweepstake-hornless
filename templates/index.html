@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block hero %}
+<section class="hero">
+  <div class="hero-inner">
+    <p class="kicker anim d1">United States · Canada · Mexico — 11 June to 19 July 2026</p>
+    <div class="countdown anim d1" id="countdown" data-kickoff="2026-06-11T20:00:00-06:00" hidden>
+      Kicks off in <b id="cd-val"></b>
+    </div>
+    <h1 class="anim d2">Two teams. <span class="em">One pot.</span><br>Pull your pair.</h1>
+    <p class="kicker anim d2">£{{ FEE }} to enter. Everyone draws one nation from the seeded
+      section and one from the rest, so nobody's left holding only minnows. Track it live to the final.</p>
+    <div class="anim d3">
+      {% if ENTRIES_OPEN %}
+        <a class="btn pulse" href="{{ url_for('join') }}">Join the draw</a>
+      {% else %}
+        <a class="btn" href="{{ url_for('leaderboard') }}">Entries closed — view leaderboard</a>
+      {% endif %}
+      &nbsp;<a href="{{ url_for('leaderboard') }}">See the leaderboard →</a>
+    </div>
+  </div>
+  <div class="ticker" aria-hidden="true">
+    <div class="track">
+      {% for t in all_teams %}<span>{{ t }} <b>·</b></span>{% endfor %}
+      {% for t in all_teams %}<span>{{ t }} <b>·</b></span>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="stat-strip">
+  <div class="stat"><div class="n claret">£{{ POT }}</div><div class="l">Pot so far</div></div>
+  <div class="stat"><div class="n">£{{ PRIZE_WIN }}</div><div class="l">Winner</div></div>
+  <div class="stat"><div class="n">£{{ PRIZE_SECOND }}</div><div class="l">Runner-up</div></div>
+  <div class="stat"><div class="n">{{ ENTRANT_COUNT }}/{{ MAX_PLAYERS }}</div><div class="l">Players</div></div>
+</div>
+
+<h2 class="kick">How it works</h2>
+<p class="lede">Enter your name and email, type the join code from the desk, and pull your two
+  teams there and then. As results come in, points stack up and the leaderboard reorders itself.
+  Winner takes the bulk of the pot; runner-up takes the rest.</p>
+
+<h3>Points</h3>
+<div class="pts-grid" style="max-width:420px">
+  <div>Group-stage win</div><div class="v">{{ scoring.win }}</div>
+  <div>Draw</div><div class="v">{{ scoring.draw }}</div>
+  <div>Goal scored — any stage, each</div><div class="v">{{ scoring.goal }}</div>
+  <div>Clean sheet — any stage</div><div class="v">{{ scoring.cs }}</div>
+  <div>Reach / win Round of 32</div><div class="v">{{ scoring.R32 }}</div>
+  <div>Win Round of 16</div><div class="v">{{ scoring.R16 }}</div>
+  <div>Win quarter-final</div><div class="v">{{ scoring.QF }}</div>
+  <div>Win semi-final (reach final)</div><div class="v">{{ scoring.SF }}</div>
+  <div>Win the final (champions)</div><div class="v">{{ scoring.Final }}</div>
+</div>
+<p class="lede" style="margin-top:10px">Knockout bonuses replace the group win points — advancing
+  always pays. Goals and clean sheets keep counting in every round.</p>
+{% endblock %}

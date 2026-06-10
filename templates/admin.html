@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between">
+  <h2 class="kick">Admin dashboard</h2>
+  <a href="{{ url_for('admin_logout') }}" class="btn ghost tiny">Sign out</a>
+</div>
+
+<div class="stat-strip">
+  <div class="stat"><div class="n">{{ ENTRANT_COUNT }}/{{ MAX_PLAYERS }}</div><div class="l">Entrants</div></div>
+  <div class="stat"><div class="n claret">£{{ POT }}</div><div class="l">Pot</div></div>
+  <div class="stat"><div class="n">£{{ PRIZE_WIN }}</div><div class="l">Winner</div></div>
+  <div class="stat"><div class="n">£{{ PRIZE_SECOND }}</div><div class="l">Runner-up</div></div>
+</div>
+
+<div class="card row" style="justify-content:space-between">
+  <div>
+    <b>Entries {{ 'OPEN' if entries_open_flag else 'CLOSED' }}</b>
+    <span class="lede" style="margin:0"> · {{ a_avail }} Section A and {{ b_avail }} Section B teams left</span>
+  </div>
+  <form method="post" action="{{ url_for('admin_entries') }}" class="toggleform">
+    <input type="hidden" name="open" value="{{ '0' if entries_open_flag else '1' }}">
+    <button class="btn tiny {{ 'dark' if entries_open_flag else '' }}">{{ 'Close entries' if entries_open_flag else 'Open entries' }}</button>
+  </form>
+</div>
+
+<h3>Enter a result</h3>
+<form method="post" action="{{ url_for('admin_add_match') }}" class="card" id="match-form">
+  <div class="field">
+    <label class="fld" for="team">Team</label>
+    <select id="team" name="team">
+      <optgroup label="Section A">{% for t in teamsA %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</optgroup>
+      <optgroup label="Section B">{% for t in teamsB %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</optgroup>
+    </select>
+  </div>
+  <div class="field">
+    <label class="fld" for="stage">Stage</label>
+    <select id="stage" name="stage">
+      {% for s in stages %}<option value="{{ s }}">{{ stage_label[s] }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="row">
+    <div style="flex:1"><label class="fld" for="gf">Goals for</label><input type="number" id="gf" name="gf" min="0" value="0"></div>
+    <div style="flex:1"><label class="fld" for="ga">Goals against</label><input type="number" id="ga" name="ga" min="0" value="0"></div>
+  </div>
+  <div class="field" id="adv-wrap" style="display:none;margin-top:12px">
+    <label class="fld">Outcome (knockout)</label>
+    <select name="advanced" id="advanced">
+      <option value="1">Advanced / won</option>
+      <option value="0">Knocked out</option>
+    </select>
+  </div>
+  <div class="row end" style="margin-top:12px"><button class="btn">Add result</button></div>
+</form>
+
+<h3>Match log</h3>
+<div class="tbl-scroll">
+<table>
+  <thead><tr><th>Team</th><th>Stage</th><th class="num">Score</th><th>Outcome</th><th class="num">Pts</th><th></th></tr></thead>
+  <tbody>
+  {% for m in matches %}
+    <tr>
+      <td>{{ m.team }}</td>
+      <td><span class="tag sec">{{ stage_label[m.stage] }}</span></td>
+      <td class="num">{{ m.gf }}–{{ m.ga }}</td>
+      <td>
+        {% if m.stage == 'group' %}{% if m.gf > m.ga %}Win{% elif m.gf == m.ga %}Draw{% else %}Loss{% endif %}
+        {% else %}{{ 'Advanced' if m.advanced else 'Out' }}{% endif %}{% if m.ga == 0 %} · CS{% endif %}
+      </td>
+      <td class="num"><b>{{ match_points(m, scoring) }}</b></td>
+      <td><form method="post" action="{{ url_for('admin_delete_match', mid=m.id) }}" class="toggleform"><button class="delx" title="Delete">✕</button></form></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" style="text-align:center;color:var(--ink-soft);padding:24px;font-style:italic">No results yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h3>Entrants</h3>
+<div class="tbl-scroll">
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Teams</th><th>Paid</th><th></th></tr></thead>
+  <tbody>
+  {% for e in entrants %}
+    <tr>
+      <td><b>{{ e.name }}</b></td>
+      <td style="color:var(--ink-soft)">{{ e.email }}</td>
+      <td class="teamline">{{ e.team_a }} · {{ e.team_b }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_paid', eid=e.id) }}" class="toggleform">
+          <button class="tag {{ 'paid' if e.paid else 'unpaid' }}" style="border:0;cursor:pointer">{{ 'Paid' if e.paid else 'Unpaid' }}</button>
+        </form>
+      </td>
+      <td><form method="post" action="{{ url_for('admin_delete_entrant', eid=e.id) }}" class="toggleform" onsubmit="return confirm('Remove {{ e.name }} and release their teams?')"><button class="delx" title="Remove">✕</button></form></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" style="text-align:center;color:var(--ink-soft);padding:24px;font-style:italic">No entrants yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="row" style="margin-top:10px">
+  <a class="btn ghost tiny" href="{{ url_for('admin_export', what='entrants') }}">Export entrants CSV</a>
+  <a class="btn ghost tiny" href="{{ url_for('admin_export', what='standings') }}">Export standings CSV</a>
+</div>
+
+<h3>Scoring</h3>
+<form method="post" action="{{ url_for('admin_scoring') }}" class="card">
+  <div class="pts-grid">
+    <div>Group-stage win</div><input type="number" name="score_win" value="{{ scoring.win }}" min="0">
+    <div>Draw</div><input type="number" name="score_draw" value="{{ scoring.draw }}" min="0">
+    <div>Goal scored (each)</div><input type="number" name="score_goal" value="{{ scoring.goal }}" min="0">
+    <div>Clean sheet</div><input type="number" name="score_cs" value="{{ scoring.cs }}" min="0">
+    <div>Round of 32</div><input type="number" name="score_R32" value="{{ scoring.R32 }}" min="0">
+    <div>Round of 16</div><input type="number" name="score_R16" value="{{ scoring.R16 }}" min="0">
+    <div>Quarter-final</div><input type="number" name="score_QF" value="{{ scoring.QF }}" min="0">
+    <div>Semi-final</div><input type="number" name="score_SF" value="{{ scoring.SF }}" min="0">
+    <div>Final (champions)</div><input type="number" name="score_Final" value="{{ scoring.Final }}" min="0">
+  </div>
+  <div class="row end" style="margin-top:12px"><button class="btn tiny">Save scoring</button></div>
+</form>
+
+<h3>Settings</h3>
+<form method="post" action="{{ url_for('admin_settings') }}" class="card">
+  <div class="field">
+    <label class="fld" for="join_code">Join code (share with the desk)</label>
+    <input type="text" id="join_code" name="join_code" value="{{ join_code }}">
+  </div>
+  <div class="row end"><button class="btn tiny">Save</button></div>
+</form>
+
+<h3>Teams</h3>
+<form method="post" action="{{ url_for('admin_teams') }}" class="card">
+  <p class="lede">One per line. Confirm these match the real 48 before kickoff. Editing after the
+    draw won't change teams already assigned.</p>
+  <div class="row" style="align-items:flex-start">
+    <div style="flex:1;min-width:200px">
+      <label class="fld">Section A · seeded</label>
+      <textarea name="teamsA">{% for t in teamsA %}{{ t }}
+{% endfor %}</textarea>
+    </div>
+    <div style="flex:1;min-width:200px">
+      <label class="fld">Section B</label>
+      <textarea name="teamsB">{% for t in teamsB %}{{ t }}
+{% endfor %}</textarea>
+    </div>
+  </div>
+  <div class="row end" style="margin-top:12px"><button class="btn tiny">Save teams</button></div>
+</form>
+{% endblock %}

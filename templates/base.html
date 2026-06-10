@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}World Desk Sweepstake{% endblock %} — World Cup 2026</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="mast">
+  <div class="mast-inner">
+    <div>
+      <div class="eyebrow">FT World Desk · Office Pool</div>
+      <a class="title" href="{{ url_for('index') }}">The World Cup Sweepstake</a>
+    </div>
+    <nav>
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('leaderboard') }}">Leaderboard</a>
+      {% if ENTRIES_OPEN %}<a href="{{ url_for('join') }}">Join</a>{% endif %}
+    </nav>
+  </div>
+</header>
+
+{% block hero %}{% endblock %}
+
+<main class="wrap">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <span>£{{ FEE }} a head · {{ ENTRANT_COUNT }} / {{ MAX_PLAYERS }} in · one team from each section</span>
+    <a href="{{ url_for('admin') }}">Admin</a>
+  </div>
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
