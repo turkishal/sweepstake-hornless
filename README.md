@@ -1,4 +1,4 @@
-# World Desk Sweepstake — World Cup 2026
+# Hornless Stag Sweepstake — World Cup 2026
 
 A small Flask web app for a workplace World Cup sweepstake. Public live leaderboard,
 self-service entry with an instant two-team draw (one nation from each ranked section),
@@ -9,7 +9,7 @@ and an admin area for results entry. £25 a head.
 python3 -m venv .venv && source .venv/bin/activate     # optional
 pip install -r requirements.txt
 export ADMIN_PASSWORD=pick-something
-export JOIN_CODE=palace2026
+export JOIN_CODE=hornless2026
 export SECRET_KEY=$(python3 -c "import secrets;print(secrets.token_hex(16))")
 python app.py
 ```

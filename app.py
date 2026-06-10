@@ -60,7 +60,7 @@ def init_db():
         row = cur.execute("SELECT value FROM settings WHERE key=?", ("score_" + k,)).fetchone()
         if row and row["value"] == str(old):
             cur.execute("UPDATE settings SET value=? WHERE key=?", (str(DEFAULT_SCORING[k]), "score_" + k))
-    seed("join_code", os.environ.get("JOIN_CODE", "worlddesk"))
+    seed("join_code", os.environ.get("JOIN_CODE", "hornlessstag"))
     seed("entries_open", "1")
     db.commit(); db.close()
 

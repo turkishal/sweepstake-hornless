@@ -1,4 +1,4 @@
-# FT World Desk — World Cup 2026 Sweepstake
+# Hornless Stag — World Cup 2026 Sweepstake
 
 Flask web app for a workplace World Cup sweepstake. Public live leaderboard everyone can see;
 self-service entry with an instant random draw; admin-only results entry. This is the working
@@ -11,7 +11,7 @@ codebase — extend it, don't rebuild from scratch.
 - Deploy: Railway. Binds to `0.0.0.0:$PORT` via the Procfile.
 
 ## Brand
-Financial Times: salmon `#FFF1E5`, ink `#33302E`, claret `#990F3D`, oxford `#0F5499`,
+Hornless Stag: warm paper `#FFF1E5`, ink `#33302E`, claret `#990F3D`, oxford `#0F5499`,
 teal `#0D7680`, hairline `#CCC1B7`. Georgia headlines, system sans UI, tabular figures. Restrained.
 
 ## Format (fixed)
